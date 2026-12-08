@@ -30,12 +30,47 @@ Các lệnh khác: `npm run build` (build production), `npm start` (chạy bản
 
 ## Kết nối Supabase
 
+Database được quản lý bằng **migration** (Supabase CLI, đã cài sẵn qua `npm install`). Không chạy SQL tay trong SQL Editor.
+
 1. Tạo project tại https://supabase.com.
-2. Vào **SQL Editor**, dán và chạy toàn bộ [supabase/schema.sql](supabase/schema.sql) (tạo bảng, RLS, hàm tạo/tra cứu đơn, bucket ảnh).
-   - (Tùy chọn) chạy tiếp [supabase/seed.sql](supabase/seed.sql) để có dữ liệu mẫu: 5 danh mục, 15 sản phẩm, 4 đơn. Chạy lại nhiều lần cũng không bị trùng.
-3. Sao chép `.env.example` thành `.env.local`, điền `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
-4. Tạo tài khoản admin ở **Authentication → Users**, rồi chạy câu lệnh cuối trong `schema.sql` để thêm email đó vào bảng `admins`.
-5. Nên tắt đăng ký tự do: **Authentication → Providers → Email → tắt “Allow new users to sign up”**.
+2. Sao chép `.env.example` thành `.env.local`, điền `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
+3. Đăng nhập CLI và link project (làm một lần trên mỗi máy):
+
+   ```powershell
+   npm run db:login
+   ```
+
+   ```powershell
+   npm run db:link -- --project-ref <project-ref>
+   ```
+
+   `<project-ref>` là phần `xxxx` trong `https://xxxx.supabase.co`. CLI sẽ hỏi mật khẩu database.
+4. Áp dụng migration (tạo bảng, RLS, hàm tạo/tra cứu đơn, bucket ảnh):
+
+   ```powershell
+   npm run db:push
+   ```
+
+5. (Chỉ môi trường dev) nạp dữ liệu mẫu [supabase/seed.sql](supabase/seed.sql): 5 danh mục, 15 sản phẩm, 4 đơn.
+
+   ```powershell
+   npm run db:seed
+   ```
+
+6. Tạo tài khoản admin ở **Authentication → Users**, rồi thêm email đó vào bảng `admins` (câu lệnh mẫu ở cuối file migration `init_schema`).
+7. Nên tắt đăng ký tự do: **Authentication → Providers → Email → tắt “Allow new users to sign up”**.
+
+### Thay đổi database
+
+```powershell
+npm run db:new -- ten_thay_doi
+```
+
+Lệnh này tạo file mới trong `supabase/migrations/`. Viết SQL vào đó, rồi chạy `npm run db:push`. Không sửa file migration đã áp dụng. Xem migration nào đã chạy: `npm run db:status`.
+
+### Tự động trên GitHub
+
+[.github/workflows/db-migrate.yml](.github/workflows/db-migrate.yml) tự chạy migration khi push thay đổi trong `supabase/migrations/` lên nhánh `main`. Cần tạo 3 secret trong repo GitHub (Settings → Secrets and variables → Actions): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID`. Workflow không nạp dữ liệu mẫu.
 
 ## Cấu trúc thư mục
 
@@ -57,7 +92,11 @@ src/
   store/                  # Zustand: cart, customer (my_orders)
   types/database.ts       # Kiểu dữ liệu theo schema
   proxy.ts                # Bảo vệ /admin/* (Next 16: middleware → proxy)
-supabase/schema.sql       # Schema + RLS + RPC
+supabase/
+  migrations/             # Migration SQL (schema, RLS, RPC) – áp dụng bằng CLI
+  seed.sql                # Dữ liệu mẫu cho dev
+  config.jsonc            # Cấu hình Supabase CLI
+.github/workflows/        # GitHub Actions chạy migration
 ```
 
 ## Lộ trình

@@ -1,0 +1,45 @@
+# Tự áp dụng migration Supabase khi push lên nhánh main.
+#
+# Cần tạo 3 secret trong GitHub repo → Settings → Secrets and variables → Actions:
+#   SUPABASE_ACCESS_TOKEN  – https://supabase.com/dashboard/account/tokens
+#   SUPABASE_DB_PASSWORD   – mật khẩu database của project
+#   SUPABASE_PROJECT_ID    – project ref (chuỗi trong URL https://<ref>.supabase.co)
+#
+# Không nạp seed.sql ở đây: dữ liệu mẫu chỉ dành cho dev.
+
+name: Supabase migrations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+      SUPABASE_YES: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Link project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+
+      - name: Xem migration sẽ chạy
+        run: supabase db push --remote --dry-run --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Áp dụng migration
+        run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"

@@ -1,6 +1,8 @@
 -- =============================================================
 -- ChauHungVegetable – dữ liệu mẫu để test
--- Chạy SAU schema.sql, trong Supabase Dashboard → SQL Editor.
+-- CHỈ dùng cho môi trường dev/test, KHÔNG chạy trên production.
+-- Nạp lên project Supabase đã link:  npm run db:seed
+-- (Supabase local: tự chạy sau migration khi `supabase db reset`.)
 -- Chạy lại nhiều lần được: dữ liệu mẫu cũ (cùng id / mã đơn) sẽ được ghi đè.
 -- =============================================================
 

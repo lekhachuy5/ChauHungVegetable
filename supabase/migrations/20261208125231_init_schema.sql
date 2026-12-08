@@ -1,6 +1,10 @@
 -- =============================================================
--- ChauHungVegetable – Supabase schema
--- Chạy toàn bộ file này trong Supabase Dashboard → SQL Editor.
+-- ChauHungVegetable – migration khởi tạo schema
+-- Áp dụng bằng Supabase CLI: `npm run db:push` (hoặc GitHub Actions).
+-- Không sửa file migration đã áp dụng; thay đổi mới thì tạo migration mới:
+--   npm run db:new -- <ten_thay_doi>
+-- Các câu lệnh viết kiểu "if not exists / drop ... if exists" nên an toàn
+-- cả khi trước đó đã chạy tay schema.sql cũ trong SQL Editor.
 -- =============================================================
 
 create extension if not exists "pgcrypto";
