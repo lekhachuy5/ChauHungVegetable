@@ -32,6 +32,7 @@ Các lệnh khác: `npm run build` (build production), `npm start` (chạy bản
 
 1. Tạo project tại https://supabase.com.
 2. Vào **SQL Editor**, dán và chạy toàn bộ [supabase/schema.sql](supabase/schema.sql) (tạo bảng, RLS, hàm tạo/tra cứu đơn, bucket ảnh).
+   - (Tùy chọn) chạy tiếp [supabase/seed.sql](supabase/seed.sql) để có dữ liệu mẫu: 5 danh mục, 15 sản phẩm, 4 đơn. Chạy lại nhiều lần cũng không bị trùng.
 3. Sao chép `.env.example` thành `.env.local`, điền `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
 4. Tạo tài khoản admin ở **Authentication → Users**, rồi chạy câu lệnh cuối trong `schema.sql` để thêm email đó vào bảng `admins`.
 5. Nên tắt đăng ký tự do: **Authentication → Providers → Email → tắt “Allow new users to sign up”**.
