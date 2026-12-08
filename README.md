@@ -63,6 +63,6 @@ supabase/schema.sql       # Schema + RLS + RPC
 ## Lộ trình
 
 - [x] **Phase 1:** Khởi tạo dự án, khung mobile `max-w-[480px]`, banner hằng ngày, Supabase client, schema
-- [ ] **Phase 2:** Lưới sản phẩm, bottom sheet chi tiết, ghi chú mùa vụ, giỏ hàng (giá cố định + giá theo ngày)
+- [x] **Phase 2:** Lưới sản phẩm, bottom sheet chi tiết, ghi chú mùa vụ, giỏ hàng (giá cố định + giá theo ngày)
 - [ ] **Phase 3:** Checkout, lưu đơn Supabase, copy tin nhắn + mở Zalo, trang `/orders` và “Đặt lại đơn này”
 - [ ] **Phase 4:** Trang admin: CRUD sản phẩm, quản lý đơn, xuất Excel, cài đặt shop

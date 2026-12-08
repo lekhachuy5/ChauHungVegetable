@@ -10,12 +10,12 @@ export function Header() {
   const updatedDate = settings.updated_at ? ` ${formatShortDate(new Date(settings.updated_at))}` : "";
 
   return (
-    <header className="sticky top-0 z-20 bg-white">
+    <header className="bg-white">
       <div className="flex items-center justify-between gap-2 px-4 py-3">
-        <Link href="/" className="text-lg font-bold text-green-700">
+        <Link href="/" className="min-w-0 text-lg leading-tight font-bold text-green-700">
           {settings.shop_name}
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <Link
             href="/orders"
             aria-label="Đơn của tôi"
@@ -25,11 +25,12 @@ export function Header() {
           </Link>
           <a
             href={`https://zalo.me/${settings.zalo_phone}`}
+            aria-label="Liên hệ Zalo"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-[44px] items-center gap-1 rounded-full bg-blue-600 px-3 text-sm font-semibold text-white"
+            className="flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full bg-blue-600 px-3 text-sm font-semibold text-white"
           >
-            <MessageCircle size={18} /> Liên hệ Zalo
+            <MessageCircle size={18} /> Zalo
           </a>
         </div>
       </div>

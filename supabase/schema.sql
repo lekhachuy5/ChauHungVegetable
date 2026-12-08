@@ -84,6 +84,15 @@ drop trigger if exists settings_touch on public.settings;
 create trigger settings_touch before update on public.settings
   for each row execute function public.touch_updated_at();
 
+-- ---------- Quyền truy cập bảng (Data API) ----------
+-- Project Supabase mới không tự cấp quyền cho anon/authenticated nữa.
+-- RLS bên dưới vẫn quyết định từng dòng ai được xem/sửa.
+grant usage on schema public to anon, authenticated;
+grant select on public.settings, public.categories, public.products to anon, authenticated;
+grant insert, update, delete on public.settings, public.categories, public.products to authenticated;
+grant select, insert, update, delete on public.orders to authenticated;
+grant select on public.admins to authenticated;
+
 -- ---------- Row Level Security ----------
 alter table public.settings   enable row level security;
 alter table public.categories enable row level security;
