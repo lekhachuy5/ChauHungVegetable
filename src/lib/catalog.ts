@@ -72,7 +72,7 @@ export function useCatalog(): CatalogState {
           price: p.price == null ? null : Number(p.price),
         })),
         loading: false,
-        error: cats.error || prods.error ? "Không tải được danh sách hàng. Thử tải lại trang." : null,
+        error: cats.error || prods.error ? "Không tải được danh sách hàng từ Supabase. Kiểm tra đã chạy supabase/schema.sql và seed.sql chưa." : null,
         isSample: false,
       });
     });

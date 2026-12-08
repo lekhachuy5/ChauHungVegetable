@@ -6,7 +6,15 @@ import { useSettings } from "@/lib/settings";
 import { formatShortDate } from "@/lib/format";
 
 export function Header() {
-  const settings = useSettings();
+  const { settings, status } = useSettings();
+  const bannerText =
+    status === "sample"
+      ? "Chưa cấu hình Supabase (.env.local) – đang dùng dữ liệu mẫu."
+      : status === "error"
+        ? "Không đọc được dữ liệu từ Supabase. Kiểm tra đã chạy supabase/schema.sql chưa."
+        : status === "loading"
+          ? "Đang tải..."
+          : settings.daily_banner;
   const updatedDate = settings.updated_at ? ` ${formatShortDate(new Date(settings.updated_at))}` : "";
 
   return (
@@ -36,13 +44,19 @@ export function Header() {
       </div>
 
       {/* Daily Market Banner */}
-      <div className="flex items-start gap-2 bg-amber-50 px-4 py-2 text-sm text-amber-900">
-        <Megaphone size={18} className="mt-0.5 shrink-0" />
-        <p>
-          <span className="font-semibold">Cập nhật giá & tình trạng hàng ngày{updatedDate}:</span>{" "}
-          {settings.daily_banner}
-        </p>
-      </div>
+      {bannerText && (
+        <div
+          className={`flex items-start gap-2 px-4 py-2 text-sm ${
+            status === "error" ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"
+          }`}
+        >
+          <Megaphone size={18} className="mt-0.5 shrink-0" />
+          <p>
+            <span className="font-semibold">Cập nhật giá & tình trạng hàng ngày{updatedDate}:</span>{" "}
+            {bannerText}
+          </p>
+        </div>
+      )}
     </header>
   );
 }
