@@ -72,6 +72,22 @@ Lệnh này tạo file mới trong `supabase/migrations/`. Viết SQL vào đó,
 
 [.github/workflows/db-migrate.yml](.github/workflows/db-migrate.yml) tự chạy migration khi push thay đổi trong `supabase/migrations/` lên nhánh `main`. Cần tạo 3 secret trong repo GitHub (Settings → Secrets and variables → Actions): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID`. Workflow không nạp dữ liệu mẫu.
 
+## Deploy thử lên GitHub Pages
+
+[.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) build web tĩnh (`STATIC_EXPORT=true`) và deploy mỗi khi push lên `main`. Địa chỉ: `https://<user>.github.io/<repo>/`.
+
+Cài đặt một lần trong repo GitHub:
+1. **Settings → Pages → Source: GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → Variables**: thêm `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+Build thử bản tĩnh trên máy:
+
+```powershell
+$env:STATIC_EXPORT="true"; npm run build
+```
+
+Lưu ý: GitHub Pages chỉ phục vụ file tĩnh. Trang `/admin` được chặn phía trình duyệt; dữ liệu vẫn được bảo vệ bằng RLS của Supabase.
+
 ## Cấu trúc thư mục
 
 ```
@@ -91,7 +107,7 @@ src/
     settings.ts           # Đọc cài đặt shop
   store/                  # Zustand: cart, customer (my_orders)
   types/database.ts       # Kiểu dữ liệu theo schema
-  proxy.ts                # Bảo vệ /admin/* (Next 16: middleware → proxy)
+  components/admin/       # AdminGuard: chặn /admin/* khi chưa đăng nhập
 supabase/
   migrations/             # Migration SQL (schema, RLS, RPC) – áp dụng bằng CLI
   seed.sql                # Dữ liệu mẫu cho dev

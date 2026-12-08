@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminGuard } from "@/components/admin/AdminGuard";
 
 const NAV = [
   { href: "/admin/products", label: "Sản phẩm" },
@@ -21,7 +22,9 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           ))}
         </nav>
       </header>
-      <main className="flex-1 p-4">{children}</main>
+      <main className="flex-1 p-4">
+        <AdminGuard>{children}</AdminGuard>
+      </main>
     </div>
   );
 }
