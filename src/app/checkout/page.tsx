@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Copy, Loader2, MessageCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import { cartTotals, useCart, type CartItem } from "@/store/cart";
 import { useCustomer } from "@/store/customer";
 import { useSettings } from "@/lib/settings";
@@ -15,10 +15,11 @@ import {
   copyText,
   createOrder,
   isValidPhone,
+  normalizePhone,
   refreshItems,
 } from "@/lib/orders";
 
-type Done = { code: string; message: string; copied: boolean };
+type Done = { code: string; message: string; phone: string };
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
-  const [copiedAgain, setCopiedAgain] = useState(false);
+  const [copied, setCopied] = useState(false);
   const synced = useRef(false);
 
   // Cập nhật giá / ghi chú mùa vụ mới nhất cho giỏ (giỏ có thể đã để từ hôm trước).
@@ -62,8 +63,8 @@ export default function CheckoutPage() {
       <SuccessView
         done={done}
         zaloPhone={settings.zalo_phone}
-        copiedAgain={copiedAgain}
-        onCopy={async () => setCopiedAgain(await copyText(done.message))}
+        copied={copied}
+        onCopy={async () => setCopied(await copyText(done.message))}
       />
     );
   }
@@ -94,9 +95,8 @@ export default function CheckoutPage() {
       const code = await createOrder(info, orderItems);
       const message = buildOrderMessage(code, info, orderItems);
       addOrderCode(code);
-      const copied = await copyText(message);
       clear();
-      setDone({ code, message, copied });
+      setDone({ code, message, phone: normalizePhone(info.phone) });
       window.scrollTo(0, 0);
     } catch {
       setError("Gửi đơn không thành công. Kiểm tra mạng rồi thử lại.");
@@ -190,10 +190,10 @@ export default function CheckoutPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-blue-600 font-semibold text-white disabled:opacity-60"
+            className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-green-600 text-lg font-semibold text-white disabled:opacity-60"
           >
-            {submitting ? <Loader2 size={18} className="animate-spin" /> : <MessageCircle size={18} />}
-            {submitting ? "Đang gửi đơn..." : "Gửi đơn qua Zalo"}
+            {submitting && <Loader2 size={20} className="animate-spin" />}
+            {submitting ? "Đang gửi đơn..." : "Đặt hàng"}
           </button>
         </div>
       </form>
@@ -212,61 +212,66 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
+/**
+ * Đặt hàng xong là xong: khách không phải làm gì thêm.
+ * Nhắn Zalo cho shop chỉ là tùy chọn (dành cho khách quen thao tác).
+ */
 function SuccessView({
   done,
   zaloPhone,
-  copiedAgain,
+  copied,
   onCopy,
 }: {
   done: Done;
   zaloPhone: string;
-  copiedAgain: boolean;
+  copied: boolean;
   onCopy: () => void;
 }) {
-  const zaloUrl = `https://zalo.me/${zaloPhone}`;
   return (
-    <main className="flex flex-1 flex-col gap-4 px-4 py-8">
+    <main className="flex flex-1 flex-col gap-5 px-5 py-10">
       <div className="text-center">
-        <CheckCircle2 size={56} className="mx-auto text-green-600" />
-        <h1 className="mt-2 text-xl font-bold">Đã lưu đơn #{done.code}</h1>
-        <p className="mt-1 text-sm text-stone-600">
-          {done.copied || copiedAgain
-            ? "Nội dung đơn đã được sao chép."
-            : "Bấm nút bên dưới để sao chép nội dung đơn."}
+        <CheckCircle2 size={72} className="mx-auto text-green-600" />
+        <h1 className="mt-3 text-2xl font-bold">Đặt hàng thành công!</h1>
+        <p className="mt-1 text-lg">
+          Mã đơn: <b>{done.code}</b>
         </p>
       </div>
 
-      <ol className="space-y-2 rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
-        <li>1. Bấm <b>Mở Zalo</b> để vào khung chat với shop.</li>
-        <li>
-          2. Nhấn giữ ô nhập tin nhắn → chọn <b>Dán</b> → <b>Gửi</b>.
-        </li>
-        <li>3. Shop sẽ xác nhận đơn và báo giá món giá theo ngày (nếu có).</li>
-      </ol>
+      <p className="rounded-xl bg-green-50 p-4 text-center text-lg leading-relaxed text-green-900">
+        Shop đã nhận đơn và sẽ <b>gọi điện hoặc nhắn Zalo</b> tới số <b>{done.phone}</b> để xác nhận.
+        <br />
+        Bạn không cần làm gì thêm.
+      </p>
 
-      <a
-        href={zaloUrl}
-        onClick={onCopy}
-        className="flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-blue-600 text-lg font-semibold text-white"
+      <Link
+        href="/"
+        className="flex min-h-[56px] items-center justify-center rounded-full bg-green-600 text-lg font-semibold text-white"
       >
-        <MessageCircle size={20} /> Mở Zalo
-      </a>
-      <button
-        onClick={onCopy}
-        className="flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-stone-300 font-medium"
+        Về trang chủ
+      </Link>
+      <Link
+        href="/orders"
+        className="flex min-h-[48px] items-center justify-center rounded-full border border-stone-300 text-base font-medium"
       >
-        <Copy size={16} /> {copiedAgain ? "Đã sao chép lại" : "Sao chép lại nội dung đơn"}
-      </button>
+        Xem đơn của tôi
+      </Link>
 
-      <details className="rounded-xl border border-stone-200 p-3 text-sm">
-        <summary className="cursor-pointer font-medium">Xem nội dung đơn</summary>
-        <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-stone-700">{done.message}</pre>
+      <details className="rounded-xl border border-stone-200 p-3 text-sm text-stone-600">
+        <summary className="cursor-pointer">Muốn tự nhắn Zalo cho shop? (không bắt buộc)</summary>
+        <div className="mt-3 space-y-2">
+          <p>Bấm nút dưới, nội dung đơn được sao chép sẵn. Trong Zalo, nhấn giữ ô nhập tin → Dán → Gửi.</p>
+          <a
+            href={`https://zalo.me/${zaloPhone}`}
+            onClick={onCopy}
+            className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-blue-600 font-semibold text-white"
+          >
+            <MessageCircle size={18} /> {copied ? "Đã sao chép – mở Zalo" : "Sao chép đơn & mở Zalo"}
+          </a>
+          <pre className="whitespace-pre-wrap break-words rounded-lg bg-stone-50 p-2 font-sans text-xs">
+            {done.message}
+          </pre>
+        </div>
       </details>
-
-      <div className="flex justify-center gap-4 text-sm">
-        <Link href="/orders" className="text-green-700 underline">Đơn của tôi</Link>
-        <Link href="/" className="text-green-700 underline">Về trang chủ</Link>
-      </div>
     </main>
   );
 }
