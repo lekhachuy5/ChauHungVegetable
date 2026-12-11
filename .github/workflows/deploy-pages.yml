@@ -34,6 +34,20 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Kiểm tra cấu hình Supabase
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          missing=""
+          [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] && missing="$missing NEXT_PUBLIC_SUPABASE_URL"
+          [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ] && missing="$missing NEXT_PUBLIC_SUPABASE_ANON_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Thiếu:$missing. Thêm ở Settings → Secrets and variables → Actions → tab Variables (hoặc Secrets) → mục Repository (KHÔNG phải Environment)."
+            exit 1
+          fi
+          echo "Supabase URL: ${NEXT_PUBLIC_SUPABASE_URL}"
+
       - run: npm ci
 
       - name: Build static export

@@ -7,7 +7,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 export const DEFAULT_SETTINGS: Settings = {
   id: "default",
   shop_name: "Nông Sản Châu Hưng",
-  zalo_phone: "0785555772",
+  zalo_phone: "0909029719",
   daily_banner: null,
   updated_at: "",
 };

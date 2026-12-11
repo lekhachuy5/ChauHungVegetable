@@ -9,7 +9,7 @@ export function Header() {
   const { settings, status } = useSettings();
   const bannerText =
     status === "sample"
-      ? "Chưa cấu hình Supabase (.env.local) – đang dùng dữ liệu mẫu."
+      ? "Web chưa được cấu hình kết nối Supabase – đang hiển thị hàng mẫu."
       : status === "error"
         ? "Không đọc được dữ liệu từ Supabase. Kiểm tra đã chạy `npm run db:push` chưa."
         : status === "loading"

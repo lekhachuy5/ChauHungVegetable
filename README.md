@@ -78,7 +78,7 @@ Lệnh này tạo file mới trong `supabase/migrations/`. Viết SQL vào đó,
 
 Cài đặt một lần trong repo GitHub:
 1. **Settings → Pages → Source: GitHub Actions**.
-2. **Settings → Secrets and variables → Actions → Variables**: thêm `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. **Settings → Secrets and variables → Actions → tab Variables → mục _Repository variables_** (không phải _Environment_): thêm `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY`. `.env.local` không được đưa lên repo; bản build trên GitHub lấy cấu hình từ đây. Thiếu biến thì workflow dừng và báo lỗi, không deploy bản dữ liệu mẫu.
 
 Build thử bản tĩnh trên máy:
 
