@@ -1,9 +1,10 @@
 import { AdminGuard } from "@/components/admin/AdminGuard";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 
-// Trang admin chỉ hiện sau khi AdminGuard kiểm tra đăng nhập trong trình duyệt,
-// nên bỏ kiểm tra "instant navigation" của Next cho nhánh này.
-export const instant = false;
+// Lưu ý: khi `npm run dev`, Next có thể báo "Could not validate ... instant navigation"
+// cho trang admin vì AdminGuard chỉ hiện trang sau khi kiểm tra đăng nhập. Vô hại.
+// Không dùng `export const instant = false` vì bản build tĩnh (GitHub Pages) tắt
+// cacheComponents và sẽ báo lỗi.
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
