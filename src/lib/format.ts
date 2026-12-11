@@ -17,5 +17,6 @@ export function formatPrice(price: number | null | undefined, unit?: string) {
 
 /** "08/12" */
 export function formatShortDate(date: Date) {
-  return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit" }).format(date);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
 }

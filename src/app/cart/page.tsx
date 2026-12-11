@@ -116,13 +116,12 @@ export default function CartPage() {
                 Shop sẽ báo giá chính xác qua Zalo trước khi giao.
               </p>
             )}
-            {/* TODO Phase 3: form thông tin khách + "Gửi đơn qua Zalo" */}
-            <button
-              disabled
-              className="min-h-[48px] w-full rounded-full bg-green-600 font-semibold text-white disabled:opacity-50"
+            <Link
+              href="/checkout"
+              className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-green-600 font-semibold text-white"
             >
-              Đặt hàng (Phase 3)
-            </button>
+              Đặt hàng
+            </Link>
           </div>
         </main>
       )}

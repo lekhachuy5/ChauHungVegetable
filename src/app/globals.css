@@ -8,6 +8,13 @@ body {
   color: #1c1917;
 }
 
+@layer components {
+  /* text-base (16px) để iPhone không tự phóng to khi bấm vào ô nhập */
+  .input {
+    @apply min-h-[44px] w-full rounded-lg border border-stone-300 px-3 text-base outline-none focus:border-green-600;
+  }
+}
+
 /* Ẩn thanh cuộn ngang của hàng category pills */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
