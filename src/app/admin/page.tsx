@@ -1,20 +1,11 @@
-import Link from "next/link";
+"use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+/** /admin → mở thẳng trang Đơn hàng (việc shop làm nhiều nhất). */
 export default function AdminHome() {
-  return (
-    <div className="space-y-3">
-      <h1 className="text-lg font-bold">Bảng điều khiển</h1>
-      <ul className="list-disc pl-5 text-sm text-stone-600">
-        <li>
-          <Link href="/admin/products" className="text-green-700 underline">Sản phẩm</Link> – sửa nhanh giá, đơn vị, còn hàng, ghi chú mùa vụ
-        </li>
-        <li>
-          <Link href="/admin/orders" className="text-green-700 underline">Đơn hàng</Link> – lọc theo ngày/trạng thái, xuất Excel
-        </li>
-        <li>
-          <Link href="/admin/settings" className="text-green-700 underline">Cài đặt</Link> – tên shop, SĐT Zalo, banner hằng ngày
-        </li>
-      </ul>
-    </div>
-  );
+  const router = useRouter();
+  useEffect(() => router.replace("/admin/orders"), [router]);
+  return null;
 }

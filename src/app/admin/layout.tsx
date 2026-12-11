@@ -1,27 +1,14 @@
-import Link from "next/link";
 import { AdminGuard } from "@/components/admin/AdminGuard";
+import { AdminHeader } from "@/components/admin/AdminHeader";
 
-const NAV = [
-  { href: "/admin/products", label: "Sản phẩm" },
-  { href: "/admin/orders", label: "Đơn hàng" },
-  { href: "/admin/settings", label: "Cài đặt" },
-];
+// Trang admin chỉ hiện sau khi AdminGuard kiểm tra đăng nhập trong trình duyệt,
+// nên bỏ kiểm tra "instant navigation" của Next cho nhánh này.
+export const instant = false;
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between bg-green-700 px-4 py-3 text-white">
-        <Link href="/admin" className="font-bold">
-          Quản trị
-        </Link>
-        <nav className="flex gap-3 text-sm">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="hover:underline">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-      </header>
+      <AdminHeader />
       <main className="flex-1 p-4">
         <AdminGuard>{children}</AdminGuard>
       </main>

@@ -57,7 +57,7 @@ Database được quản lý bằng **migration** (Supabase CLI, đã cài sẵn
    npm run db:seed
    ```
 
-6. Tạo tài khoản admin ở **Authentication → Users**, rồi thêm email đó vào bảng `admins` (câu lệnh mẫu ở cuối file migration `init_schema`).
+6. Tạo tài khoản admin ở **Authentication → Users → Add user** (email + mật khẩu). Đăng nhập ở `/admin/login`: trang sẽ hiện mã tài khoản; vào **Table Editor → admins → Insert row**, dán mã đó vào `user_id`, rồi tải lại trang.
 7. Nên tắt đăng ký tự do: **Authentication → Providers → Email → tắt “Allow new users to sign up”**.
 
 ### Thay đổi database
@@ -120,4 +120,4 @@ supabase/
 - [x] **Phase 1:** Khởi tạo dự án, khung mobile `max-w-[480px]`, banner hằng ngày, Supabase client, schema
 - [x] **Phase 2:** Lưới sản phẩm, bottom sheet chi tiết, ghi chú mùa vụ, giỏ hàng (giá cố định + giá theo ngày)
 - [x] **Phase 3:** Checkout, lưu đơn Supabase, copy tin nhắn + mở Zalo, trang `/orders` và “Đặt lại đơn này”
-- [ ] **Phase 4:** Trang admin: CRUD sản phẩm, quản lý đơn, xuất Excel, cài đặt shop
+- [x] **Phase 4:** Trang admin: CRUD sản phẩm, quản lý đơn, xuất Excel, cài đặt shop
